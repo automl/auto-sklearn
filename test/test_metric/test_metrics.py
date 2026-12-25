@@ -344,6 +344,28 @@ def test_classification_binary():
         assert score_list == sorted(score_list, reverse=True)
 
 
+def test_roc_auc_ovo_macro():
+    """Give each pair of classes equal weight, even with imbalanced labels."""
+    scorer = autosklearn.metrics.CLASSIFICATION_METRICS["roc_auc_ovo_macro"]
+    y_true = np.array([0, 0, 1, 2, 0])
+    y_pred = np.array(
+        [
+            [0.6, 0.3, 0.1],
+            [0.4, 0.4, 0.2],
+            [0.5, 0.2, 0.3],
+            [0.1, 0.4, 0.5],
+            [0.7, 0.2, 0.1],
+        ]
+    )
+
+    # The one-vs-rest macro score would be 47/72.
+    assert scorer(y_true, y_pred) == pytest.approx(23 / 36)
+
+    # Class 1 is missing from this fold, but its probability column remains.
+    keep = y_true != 1
+    assert scorer(y_true[keep], y_pred[keep]) == pytest.approx(1.0)
+
+
 def test_classification_multiclass():
     """
     Expects

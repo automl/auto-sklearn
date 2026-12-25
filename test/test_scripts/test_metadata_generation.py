@@ -82,10 +82,11 @@ class TestMetadataGeneration(unittest.TestCase):
         self.assertTrue(os.path.exists(commands_output_file))
 
         with open(commands_output_file) as fh:
-            cmds = fh.read().split("\n")
-            # 6 regression, 7 classification (roc_auc + task 258 is illegal),
-            # 1 empty line
+            cmds = fh.read().splitlines()
+            # Six regression commands and four metrics per classification task.
             self.assertEqual(len(cmds), 18, msg="\n".join(cmds))
+            suffix = "--task-id 258 -s 1 --metric roc_auc_ovo_macro"
+            self.assertTrue(any(cmd.endswith(suffix) for cmd in cmds))
 
         for task_id, dataset_name, task_type, metric in (
             (

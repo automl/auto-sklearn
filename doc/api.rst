@@ -63,6 +63,13 @@ For more information about how these metrics are used, please read
 
 .. autoclass:: autosklearn.metrics.roc_auc
 
+.. autoclass:: autosklearn.metrics.roc_auc_ovo_macro
+
+   For multiclass classification, pass ``metric=autosklearn.metrics.roc_auc_ovo_macro``
+   to give every pair of classes equal weight. The scorer uses one column of
+   predicted probabilities per class. Binary and multilabel predictions use
+   the same scoring rules as ``roc_auc``.
+
 .. autoclass:: autosklearn.metrics.precision
 
 .. autoclass:: autosklearn.metrics.precision_macro

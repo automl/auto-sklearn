@@ -24,14 +24,9 @@ absolute_script_name = os.path.join(this_directory, script_name)
 
 commands = []
 for task_id in classification_tasks if not test else (233, 245, 258):
-    for metric in ("accuracy", "balanced_accuracy", "roc_auc", "logloss"):
-
-        if (
-            len(openml.tasks.get_task(task_id, download_data=False).class_labels) > 2
-            and metric == "roc_auc"
-        ):
-            continue
-
+    task = openml.tasks.get_task(task_id, download_data=False)
+    auc_metric = "roc_auc_ovo_macro" if len(task.class_labels) > 2 else "roc_auc"
+    for metric in ("accuracy", "balanced_accuracy", auc_metric, "logloss"):
         command = (
             "python3 %s --working-directory %s --time-limit 86400 "
             "--per-run-time-limit 1800 --task-id %d -s 1 --metric %s"
