@@ -370,6 +370,39 @@ roc_auc = make_scorer(
     greater_is_better=True,
     needs_threshold=True,
 )
+
+
+def _roc_auc_ovo_macro(
+    y_true: np.ndarray,
+    y_pred: np.ndarray,
+    sample_weight: Optional[List[float]] = None,
+) -> float:
+    """Average ROC AUC over all pairs of classes present in the validation set."""
+    if (
+        type_of_target(y_true) == "multilabel-indicator"
+        or y_pred.ndim == 1
+        or y_pred.shape[1] <= 2
+    ):
+        return roc_auc(y_true, y_pred, sample_weight=sample_weight)
+
+    # A fold may omit an encoded class. Keep the original column indices even
+    # when only two classes remain, instead of selecting column 1 as binary.
+    labels = None
+    if len(np.unique(y_true)) < y_pred.shape[1]:
+        labels = np.arange(y_pred.shape[1])
+    return sklearn.metrics.roc_auc_score(
+        y_true,
+        y_pred,
+        labels=labels,
+        multi_class="ovo",
+        average="macro",
+        sample_weight=sample_weight,
+    )
+
+
+roc_auc_ovo_macro = make_scorer(
+    "roc_auc_ovo_macro", _roc_auc_ovo_macro, needs_proba=True
+)
 average_precision = make_scorer(
     "average_precision", sklearn.metrics.average_precision_score, needs_threshold=True
 )
@@ -410,7 +443,14 @@ REGRESSION_METRICS = {
 
 CLASSIFICATION_METRICS = {
     scorer.name: scorer
-    for scorer in [accuracy, balanced_accuracy, roc_auc, average_precision, log_loss]
+    for scorer in [
+        accuracy,
+        balanced_accuracy,
+        roc_auc,
+        roc_auc_ovo_macro,
+        average_precision,
+        log_loss,
+    ]
 }
 
 # NOTE: zero_division
